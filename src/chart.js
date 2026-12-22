@@ -4,7 +4,8 @@ import { SIZES } from './logic.js';
 
 export const COLORS = ['#c4262e', '#17694a', '#6a35a8', '#b85a00', '#1f5fbf', '#8a1550', '#4d4a3a', '#00707a'];
 export const color = (i) => COLORS[i] ?? COLORS[0];
-export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// Vlasová mezera za ď a ť: háček v písmu Barlow by jinak překryl mezeru.
+export const esc = (s) => String(s).replace(/([ďť]) /g, '$1\u200a\u200a ').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const initials = (name) => {
   const w = String(name).trim().split(/\s+/);
   return (w.length > 1 ? [...w[0]][0] + [...w[1]][0] : [...w[0]].slice(0, 2).join('')).toUpperCase();
@@ -77,7 +78,8 @@ export class Chart {
     const fs = 15 * this.u, sw = 4 * this.u;
     let g = '', t = '';
     // Na úzké mapě popisky osy X proředíme.
-    const step = x.ticks.length * 52 > w ? 2 : 1;
+    const widest = Math.max(...x.ticks.map((v) => x.fmt(v).length)) * 7.5 + 12;
+    const step = Math.ceil((x.ticks.length * widest) / w);
     x.ticks.forEach((v, i) => {
       const p = toPos(x, v);
       g += `<line x1="${p}" x2="${p}" y1="0" y2="1000"/>`;

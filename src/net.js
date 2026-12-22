@@ -1,7 +1,8 @@
 // Spojení prohlížečů napřímo (WebRTC). Hostitel počítá hru, ostatní posílají tahy.
 import { Peer } from 'peerjs';
 
-const PREFIX = 'falesna-boje-1-';
+// Zvedni číslo, když se změní témata nebo zprávy, ať se nepotkají různé verze hry.
+const PREFIX = 'falesna-boje-2-';
 const ALPHABET = 'ABCDEFGHJKLMNPRSTUVXYZ';
 const PING_MS = 2500;
 const DEAD_MS = 10000;

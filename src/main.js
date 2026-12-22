@@ -306,6 +306,7 @@ function showLobby() {
   const { host } = room;
   const s = view.settings;
   const chip = (kind, val, text, on) => `<button class="chip" data-${kind}="${val}" aria-pressed="${on}" ${host ? '' : 'disabled'}>${text}</button>`;
+  const all = s.themes.length === THEMES.length;
   const enough = view.players.length > 1;
   const focus = document.activeElement?.dataset ? JSON.stringify(document.activeElement.dataset) : null;
   app.innerHTML = `${topBar('Falešná bóje')}<div class="lobby">
@@ -318,7 +319,7 @@ function showLobby() {
     <section>
       <fieldset><legend>Počet lovů</legend><div class="chips">${ROUND_CHOICES.map((n) => chip('rounds', n, n, s.rounds === n)).join('')}</div></fieldset>
       <fieldset><legend>Čas na jeden lov</legend><div class="chips">${TIME_CHOICES.map((n) => chip('time', n, `${n} s`, s.time === n)).join('')}</div></fieldset>
-      <fieldset><legend>Témata</legend><div class="chips">${THEMES.map((t) => chip('theme', t.id, t.name, s.themes.includes(t.id))).join('')}</div></fieldset>
+      <fieldset><legend>Témata</legend><div class="chips">${chip('all', 1, `Všechna (${THEMES.length})`, all)}${THEMES.map((t) => chip('theme', t.id, t.name, !all && s.themes.includes(t.id))).join('')}</div></fieldset>
       ${host ? `<button class="btn main" id="start" ${enough ? '' : 'disabled'}>Vyplout</button>${enough ? '' : '<p class="note">Počkej na kámoše, nebo přidej bota.</p>'}${room.solo ? '' : '<p class="note">Hra běží v tomhle okně. Nech ho otevřené, dokud nedohrajete.</p>'}`
         : '<p class="note">Čeká se, až hostitel vypluje.</p>'}
     </section></div>`;
@@ -343,9 +344,12 @@ function showLobby() {
   app.querySelectorAll('[data-drop]').forEach((b) => { b.onclick = () => room.act({ t: 'drop', id: b.dataset.drop }); });
   app.querySelectorAll('[data-rounds]').forEach((b) => { b.onclick = () => room.act({ t: 'set', rounds: +b.dataset.rounds }); });
   app.querySelectorAll('[data-time]').forEach((b) => { b.onclick = () => room.act({ t: 'set', time: +b.dataset.time }); });
+  $('[data-all]').onclick = () => room.act({ t: 'set', themes: THEMES.map((t) => t.id) });
   app.querySelectorAll('[data-theme]').forEach((b) => {
     b.onclick = () => {
       const id = b.dataset.theme;
+      // Z výběru „všechna“ začne první klepnutí nový výběr.
+      if (all) return room.act({ t: 'set', themes: [id] });
       const on = s.themes.includes(id);
       if (on && s.themes.length === 1) return toast('Aspoň jedno téma musí zůstat.');
       room.act({ t: 'set', themes: on ? s.themes.filter((x) => x !== id) : [...s.themes, id] });
