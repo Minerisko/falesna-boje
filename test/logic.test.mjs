@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THEMES, toPos, toValue } from '../src/facts.js';
+import { THEMES, GROUPS, toPos, toValue } from '../src/facts.js';
 import { Game, scoreRound, cleanNet, cleanName, SIZES } from '../src/logic.js';
 
 const net = (x, y, size, at) => ({ x, y, size, at });
@@ -18,6 +18,10 @@ test('všechna fakta leží uvnitř mapy a nejsou dvakrát', () => {
       }
     }
   }
+});
+
+test('každé téma je právě v jedné skupině', () => {
+  assert.deepEqual(GROUPS.flatMap((g) => g[1]).sort(), THEMES.map((t) => t.id).sort());
 });
 
 test('menší síť dává víc a první úlovek má bonus', () => {

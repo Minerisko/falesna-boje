@@ -133,3 +133,7 @@ svg text { font-family: inherit; paint-order: stroke; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .rise, .drop { animation: none; } }
 @media (max-width: 860px) { .home .sea { order: 1; grid-area: auto; max-width: none; } .home .rules { order: 2; } .home { padding-top: 8px; } }
 #next { margin-top: 12px; }
+.go { margin-bottom: 24px; }
+.group { margin-top: 12px; }
+.group .link { padding: 6px 0; font-weight: 700; }
+.group .link:disabled { text-decoration: none; cursor: default; color: inherit; }

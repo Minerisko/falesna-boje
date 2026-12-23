@@ -1,4 +1,4 @@
-import { THEMES, themeById } from './facts.js';
+import { THEMES, GROUPS, themeById } from './facts.js';
 import { Game, SIZES, ROUND_CHOICES, TIME_CHOICES, MAX_PLAYERS, REVEAL_MS, LURE_BONUS, FOLLOW_BONUS, FIRST_BONUS, cleanName } from './logic.js';
 import { host as openHost, join as openJoin, normalizeCode } from './net.js';
 import { Chart, color, esc, initials, rangeText } from './chart.js';
@@ -319,9 +319,11 @@ function showLobby() {
     <section>
       <fieldset><legend>Počet lovů</legend><div class="chips">${ROUND_CHOICES.map((n) => chip('rounds', n, n, s.rounds === n)).join('')}</div></fieldset>
       <fieldset><legend>Čas na jeden lov</legend><div class="chips">${TIME_CHOICES.map((n) => chip('time', n, `${n} s`, s.time === n)).join('')}</div></fieldset>
-      <fieldset><legend>Témata</legend><div class="chips">${chip('all', 1, `Všechna (${THEMES.length})`, all)}${THEMES.map((t) => chip('theme', t.id, t.name, !all && s.themes.includes(t.id))).join('')}</div></fieldset>
-      ${host ? `<button class="btn main" id="start" ${enough ? '' : 'disabled'}>Vyplout</button>${enough ? '' : '<p class="note">Počkej na kámoše, nebo přidej bota.</p>'}${room.solo ? '' : '<p class="note">Hra běží v tomhle okně. Nech ho otevřené, dokud nedohrajete.</p>'}`
-        : '<p class="note">Čeká se, až hostitel vypluje.</p>'}
+      <div class="go">${host ? `<button class="btn main" id="start" ${enough ? '' : 'disabled'}>Vyplout</button>${enough ? '' : '<p class="note">Počkej na kámoše, nebo přidej bota.</p>'}${room.solo ? '' : '<p class="note">Hra běží v tomhle okně. Nech ho otevřené, dokud nedohrajete.</p>'}`
+        : '<p class="note">Čeká se, až hostitel vypluje.</p>'}</div>
+      <fieldset class="themes"><legend>Témata</legend>${chip('all', 1, `Všechna (${THEMES.length})`, all)}
+        ${GROUPS.map(([name, ids], i) => `<div class="group"><button class="link" data-group="${i}" ${host ? '' : 'disabled'} title="Vybrat celou skupinu">${name}</button><div class="chips">${ids.map((id) => chip('theme', id, themeById[id].name, !all && s.themes.includes(id))).join('')}</div></div>`).join('')}
+      </fieldset>
     </section></div>`;
   if (focus && focus !== '{}') [...app.querySelectorAll('button')].find((b) => JSON.stringify(b.dataset) === focus)?.focus();
   if ($('#share')) {
@@ -345,6 +347,16 @@ function showLobby() {
   app.querySelectorAll('[data-rounds]').forEach((b) => { b.onclick = () => room.act({ t: 'set', rounds: +b.dataset.rounds }); });
   app.querySelectorAll('[data-time]').forEach((b) => { b.onclick = () => room.act({ t: 'set', time: +b.dataset.time }); });
   $('[data-all]').onclick = () => room.act({ t: 'set', themes: THEMES.map((t) => t.id) });
+  app.querySelectorAll('[data-group]').forEach((b) => {
+    b.onclick = () => {
+      const ids = GROUPS[b.dataset.group][1];
+      if (all) return room.act({ t: 'set', themes: ids });
+      const rest = s.themes.filter((id) => !ids.includes(id));
+      const full = ids.every((id) => s.themes.includes(id));
+      if (full && !rest.length) return toast('Aspoň jedno téma musí zůstat.');
+      room.act({ t: 'set', themes: full ? rest : [...rest, ...ids] });
+    };
+  });
   app.querySelectorAll('[data-theme]').forEach((b) => {
     b.onclick = () => {
       const id = b.dataset.theme;

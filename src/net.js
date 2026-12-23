@@ -2,7 +2,7 @@
 import { Peer } from 'peerjs';
 
 // Zvedni číslo, když se změní témata nebo zprávy, ať se nepotkají různé verze hry.
-const PREFIX = 'falesna-boje-2-';
+const PREFIX = 'falesna-boje-3-';
 const ALPHABET = 'ABCDEFGHJKLMNPRSTUVXYZ';
 const PING_MS = 2500;
 const DEAD_MS = 10000;
